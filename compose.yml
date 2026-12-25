@@ -1,0 +1,32 @@
+services:
+  cms-updater:
+    build: .
+    image: yan11xx/cms-updater:latest
+    container_name: cms-updater
+    restart: unless-stopped
+    environment:
+      # Web API token, required by /api/update and share-organizer endpoints (X-Api-Token header)
+      - API_TOKEN=changeme-please-set-your-own-token
+      # Optional HTTP proxy for Telegram API (e.g. your local proxy)
+      - TG_PROXY=http://192.168.1.1:1071
+      - PORT=8899
+      - LISTEN=0.0.0.0
+      - TG_PROXY_TLS=0
+      - TZ=CST-8
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /root/docker/cms:/root/docker/cms
+      # Keep the same view as the cms container: host media dir mounted at /media
+      - /data/media:/media
+      - /root/docker/cms-updater/app.py:/app.py:ro
+      - /root/docker/cms-updater/certs:/certs:ro
+      - /root/docker/cms-updater/tg_offset.txt:/root/docker/cms-updater/tg_offset.txt
+    networks:
+      ipvlan_net:
+        # Static IP on your ipvlan network so cms nginx can proxy to it
+        ipv4_address: 192.168.1.189
+
+networks:
+  ipvlan_net:
+    external: true
+    name: ipvlan_net
